@@ -5,7 +5,12 @@ COMMITNR :=$(shell awk 'NR==1' $(LOCAL_PATH)/../.git/FETCH_HEAD | cut -c -7)
 include $(CLEAR_VARS)
 
 # BUILD_DPU_VERSION: 1 for imx8, 2 for imx95
+ifeq ($(BOARD_SOC_CLASS),IMX8)
 BUILD_DPU_VERSION ?= 1
+else ifeq ($(BOARD_SOC_CLASS),IMX9)
+BUILD_DPU_VERSION ?= 2
+endif
+
 ifeq ($(BUILD_DPU_VERSION), 1)
     FOLDER = dpuv1
 else ifeq ($(BUILD_DPU_VERSION), 2)
