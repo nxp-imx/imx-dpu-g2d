@@ -1,0 +1,32 @@
+#!gbuild
+[Library]
+        :binDir=$(__BUILD_DIR)/bin-$(__CURRCFG)
+        :outputDir=$(__BUILD_DIR)/bin-$(__CURRCFG)/work
+        -object_dir=$(__BUILD_DIR)/bin-$(__CURRCFG)/obj
+
+        :sourceDir=../
+        :sourceDir=../dpuv1
+        :sourceDir=../dpuv1/hardware
+        :sourceDir=../os/ghs
+
+        -I../../include
+        -I../dpuv1
+        -I../os/ghs
+        -I../dpuv1/hardware
+        -I../dpuv1/include
+        -I${__OS_DIR}/../imx8-extended-bsp/bspsrc
+
+        -DUSE_COMMAND_SEQUENCER=1
+        -DEXTERN_IOCTL=1
+        -DBUILD_DPU_VERSION=1
+        -DOPEN_NAME=imxdpuv1_be_open
+        -DCLOSE_NAME=imxdpuv1_be_close
+        -DIOCTL_NAME=imxdpuv1_be_ioctl
+
+        -o libg2d.a
+
+g2d.c
+        -c11
+g2d_allocator_imx8.c
+dpu_lib.c
+dpu_ioctl.c

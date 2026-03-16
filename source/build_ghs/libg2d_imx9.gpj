@@ -1,0 +1,46 @@
+#!gbuild
+[Library]
+        :binDir=$(__BUILD_DIR)/bin-$(__CURRCFG)
+        :outputDir=$(__BUILD_DIR)/bin-$(__CURRCFG)/work
+        -object_dir=$(__BUILD_DIR)/bin-$(__CURRCFG)/obj
+
+        :sourceDir=../
+        :sourceDir=../dpuv2
+        :sourceDir=../dpuv2/hardware
+        :sourceDir=../os/ghs
+
+        -I../../include
+        -I../dpuv2
+        -I../os/ghs
+        -I../os/ghs/inc
+        -I../dpuv2/hardware
+        -I../dpuv2/include
+        -I$(__OS_DIR)/modules/ghs/bspsrc
+        -I$(__OS_DIR)/modules/ghs/bspsrc/support
+        -I$(__OS_DIR)/INTEGRITY-include/util
+        -I$(IMX8_EXT_BSP)/bspsrc/support
+
+        -DUSE_COMMAND_SEQUENCER=1
+        -DPLANAR_YUV_DST_SUPPORT=1
+        -DPACKED_YUV_ROT_EN=1
+        -DEXTERN_IOCTL=1
+        -DBUILD_DPU_VERSION=2
+        -DVERSION_QUERY_SUPPORT=1
+        -DOPEN_NAME=imxdpuv2_be_open
+        -DCLOSE_NAME=imxdpuv2_be_close
+        -DIOCTL_NAME=imxdpuv2_be_ioctl
+
+        -o libg2d.a
+
+g2d.c
+        -c11
+g2d_allocator_imx9.c
+dpu_lib.c
+dpu_ioctl.c
+
+imx95_g2d_dpu_res_mgr.c
+imx95_g2d_dpu_res_mgr.h
+imxdpuv2_be.c
+imxdpuv2_be_ghs.h
+imx95_g2d_dpu_server.c
+imx95_g2d_dpu_server.h

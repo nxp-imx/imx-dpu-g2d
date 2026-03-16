@@ -1,0 +1,14 @@
+NXP Software Content Register
+
+--------------------------------------------
+
+Package:                   imx-dpu-g2d.git
+Outgoing License:          BSD 3-clause "New" or "Revised" License
+License File:              COPYING
+Package Category:          Graphics
+Type of content:           Source code
+Description and comments:  i.MX G2D library via DPU
+Release Location:          https://github.com/nxp-imx/imx-dpu-g2d
+Origin:                    NXP (BSD-3-Clause)
+
+--------------------------------------------

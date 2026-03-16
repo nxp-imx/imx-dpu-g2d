@@ -1,0 +1,25 @@
+#!gbuild
+
+macro __OS_DIR=%expand_path(../../../integrity-tests/imx8_bsp)    # path to imx_bsp, modify if needed
+
+macro IMX8_EXT_BSP=$(__OS_DIR)/../imx8-extended-bsp
+macro __ARCH_NAME=arm64-v80-cl64-8c
+macro __BSP_NAME=platform-imx9                                  # set platform to imx8 or imx9
+
+defineConfig ("Debug"           "DEBUG"     "${__OS_DIR}/target/configs/npw_dbg.gpc")
+defineConfig ("Checked"         "CHECKED"   "${__OS_DIR}/target/configs/npw_chk.gpc")
+defineConfig ("Coverage"        "COVERAGE"  "${__OS_DIR}/target/configs/npw_cov.gpc")
+defineConfig ("Release"         "RELEASE"   "${__OS_DIR}/target/configs/npw_rel.gpc")
+
+macro __BUILD_DIR=%expand_path(.)
+primaryTarget=arm64_integrity.tgt
+#component top_level_project
+[Project]
+        -DINTEGRITY
+        {config(DEBUG)} -Omaxdebug
+        {config(DEBUG)} -G
+        {config(RELEASE)} -Ospeed
+        {config(RELEASE)} -Ointerproc
+
+{streq(__BSP_NAME, "platform-imx9")}    libg2d_imx9.gpj [Library]
+{streq(__BSP_NAME, "platform-imx8")}    libg2d_imx8.gpj [Library]

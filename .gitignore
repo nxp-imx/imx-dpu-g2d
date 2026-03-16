@@ -1,0 +1,5 @@
+#GHS binaries ignore
+
+source/build_ghs/bin-DEBUG
+source/build_ghs/bin-RELEASE
+

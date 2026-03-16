@@ -1,0 +1,6 @@
+{
+  global:
+    g2d_*;
+
+  local: *;
+} ;

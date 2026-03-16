@@ -1,0 +1,35 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "creationInfo": {
+    "created": "2026-03-13T05:56:27Z",
+    "creators": [
+      "Organization: NXP"
+    ],
+    "licenseListVersion": "3.26"
+  },
+  "name": "imx-dpu-g2d-imx_2.5",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://nxp.com/spdx/07e9ca88-543b-4111-bfbe-436c97936edd",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-package-07e9ca88-543b-4111-bfbe-436c97936edd",
+      "name": "imx-dpu-g2d",
+      "versionInfo": "imx_2.5",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "originator": "Organization: NXP",
+      "supplier": "NOASSERTION",
+      "externalRefs": [],
+      "filesAnalyzed": false
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-package-07e9ca88-543b-4111-bfbe-436c97936edd"
+    }
+  ]
+}
