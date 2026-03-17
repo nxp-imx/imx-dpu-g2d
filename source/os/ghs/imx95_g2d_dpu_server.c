@@ -199,7 +199,11 @@ Error g2d_dpu_client_connection_open(Address *ipc)
 {
     /* holds connection name */
     char connection_name[32];
-    sprintf(connection_name, G2D_DPU_CONNECTION_NAME_PATTERN, 0);
+    if (sprintf(connection_name, G2D_DPU_CONNECTION_NAME_PATTERN, 0) <= 0)
+    {
+        printf("Failed to create connection_name string!\n");
+        return Failure;
+    }
 
     /* Returns connection to handle */
     *ipc = (Address)TryToResolveResourceByName(connection_name);
@@ -225,6 +229,16 @@ Error g2d_dpu_client_send_data_to_server(void *g2d_command_data, int g2d_command
         printf("Could not open connection in %s:%d!\n", __FILE__, __LINE__);
         return E;
     }
+    if ((g2d_command != IMXDPUV2_IOC_BLIT) && (g2d_command != IMXDPUV2_IOC_WAIT) && (g2d_command != IMXDPUV2_IOC_GET_PARAM))
+    {
+        printf("Wrong g2d_command %s:%d!\n", __FILE__, __LINE__);
+        return Failure;
+    }
+    if (g2d_command_data == NULL)
+    {
+        printf("Wrong g2d_command_data %s:%d!\n", __FILE__, __LINE__);
+        return Failure;
+    }
 
     Connection connection_to_g2d_server = (Connection)ipc;
     Buffer buffer_to_send[3] = {0};
@@ -243,21 +257,17 @@ Error g2d_dpu_client_send_data_to_server(void *g2d_command_data, int g2d_command
     buffer_to_send[2].TheAddress = 0;
     buffer_to_send[2].Length = 0;
 
-    if ((g2d_command_data != NULL) && (g2d_command == IMXDPUV2_IOC_BLIT))
+    switch (g2d_command)
     {
-         buffer_to_send[0].Length = sizeof(struct be_blit_cfg);
-    }
-    else if ((g2d_command_data != NULL) && (g2d_command == IMXDPUV2_IOC_WAIT))
-    {
-        buffer_to_send[0].Length = sizeof(int *);
-    }
-    else if ((g2d_command_data != NULL) && (g2d_command == IMXDPUV2_IOC_GET_PARAM))
-    {
-        buffer_to_send[0].Length = sizeof(uint8_t *);
-    }
-    else
-    {
-        printf("Wrong data to send %s:%d!\n", __FILE__, __LINE__);
+        case IMXDPUV2_IOC_BLIT:
+            buffer_to_send[0].Length = sizeof(struct be_blit_cfg);
+            break;
+        case IMXDPUV2_IOC_WAIT:
+            buffer_to_send[0].Length = sizeof(int *);
+            break;
+        case IMXDPUV2_IOC_GET_PARAM:
+            buffer_to_send[0].Length = sizeof(uint8_t *);
+            break;
     }
 
     E = SynchronousSend(connection_to_g2d_server, buffer_to_send);
@@ -265,7 +275,7 @@ Error g2d_dpu_client_send_data_to_server(void *g2d_command_data, int g2d_command
     // Return response
     if ((g2d_command_data != NULL) && (buffer_to_send[2].TheAddress != 0) && (g2d_command == IMXDPUV2_IOC_GET_PARAM))
     {
-        *(uint8_t *)g2d_command_data = buffer_to_send[2].TheAddress;
+        *(uint8_t *)g2d_command_data = (buffer_to_send[2].TheAddress & 0xffu);
     }
 
     return E;

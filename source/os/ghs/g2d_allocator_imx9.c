@@ -136,7 +136,7 @@ static struct g2d_buf * g2d_buf_alloc(int devfd, int size, int cacheable)
         return NULL;
     }
 
-    void *buffer = mallocFromPool(mp, size);
+    void *buffer = (size < 0) ? NULL : mallocFromPool(mp, (unsigned long)size);
     if (!buffer)
     {
         free(buf);

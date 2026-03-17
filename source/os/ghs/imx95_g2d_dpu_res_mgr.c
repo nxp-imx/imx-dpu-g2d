@@ -30,6 +30,11 @@ void g2d_dpu_irq_handler(void *Cookie)
 
     IMXDPUV2_BE_TRACE_IRQ("%s:%d irq:%x\n", __FUNCTION__, __LINE__, irq);
 
+    if (g2d_dpu_descriptor->imx_dpu == NULL)
+    {
+        printf("Wrong imx_dpu address - interrupt cannot be resolved!\n");
+        return;
+    }
     uint32_t irq_status = imxdpuv2_be_read(g2d_dpu_descriptor->imx_dpu, BLITIRQ_INTERRUPTSTATUS0);
     if (irq_status & (1 << CMD_SEQUENCER_STORE9_SEQCOMPLETE))
     {

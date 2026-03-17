@@ -141,7 +141,11 @@ int imxdpuv2_be_open(const char *devname, int reading, ...)
 
     /* Holds connection name */
     char connection_name[32];
-    sprintf(connection_name, G2D_DPU_CONNECTION_NAME_PATTERN, 0);
+    if (sprintf(connection_name, G2D_DPU_CONNECTION_NAME_PATTERN, 0) <= 0)
+    {
+        printf("Failed to create connection_name string!\n");
+        return Failure;
+    }
 
     /* Attempt to acquire an existing connection from the resource manager */
     if ((ipc == (Address)NULL) && ((ipc = (Address)TryToResolveResourceByName(connection_name)) != (Address)NULL))
@@ -303,8 +307,8 @@ int imxdpuv2_cs_static_setup(imxdpuv2_info *imxdpu, uint16_t dpu_version)
             return -1;
         }
         g2d_phys_addr_t cmdseq_phys_buffer_address = imx952buff->buf_paddr;
-        imxdpuv2_be_write(imxdpu, CMDSEQ_BUFFERADDRESS, (0xffffffff & cmdseq_phys_buffer_address));
-        imxdpuv2_be_write(imxdpu, CMDSEQ_BUFFERADDRESSMSB, (cmdseq_phys_buffer_address >> 32));
+        imxdpuv2_be_write(imxdpu, CMDSEQ_BUFFERADDRESS, (uint32_t)(cmdseq_phys_buffer_address & 0xfffffffful));
+        imxdpuv2_be_write(imxdpu, CMDSEQ_BUFFERADDRESSMSB, (uint32_t)((cmdseq_phys_buffer_address >> 32) & 0xfffffffful));
         imxdpuv2_be_write(imxdpu, CMDSEQ_BUFFERSIZE, CMDSEQ_BUFFER_SIZE / WORD_SIZE);
     }
     else
@@ -383,6 +387,11 @@ Error imxdpuv2_be_init(struct g2d_dpu_descriptor* g2d_dpu_descriptor)
 {
     for(int8_t imxdpuv2_id = 0; imxdpuv2_id < IMXDPUV2_MAX_NUM; imxdpuv2_id++)
     {
+        if (g2d_dpu_descriptor->imx_dpu == NULL)
+        {
+            printf("%s(): invalid imx_dpu \n", __func__);
+            return Failure;
+        }
         g2d_dpu_descriptor->imx_dpu->regs_base = (void*)g2d_dpu_descriptor->reg_address_virt;
         if (g2d_dpu_descriptor->imx_dpu->regs_base == NULL)
         {

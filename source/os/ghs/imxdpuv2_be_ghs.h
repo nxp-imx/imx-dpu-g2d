@@ -55,17 +55,14 @@ typedef struct imxdpuv2_info_t
 
 #define CMDSEQ_BUFFER_SIZE 0x10000
 
-static inline uint32_t imxdpuv2_be_read(imxdpuv2_info *imxdpu, uint32_t offset)
+static inline uint32_t imxdpuv2_be_read(const imxdpuv2_info *imxdpu, uint32_t offset)
 {
-    uint32_t val = *(volatile uint32_t *) (imxdpu->regs_base + offset);
-    IMXDPUV2_BE_TRACE_REG("##read reg 0x%08x --> val 0x%08x\n", (uint32_t)offset, (uint32_t)val);
-    return val;
+    return *(volatile uint32_t *)((uintptr_t)imxdpu->regs_base + offset);
 }
 
 static inline void imxdpuv2_be_write(imxdpuv2_info *imxdpu, uint32_t offset, uint32_t value)
 {
-    *(volatile uint32_t *) (imxdpu->regs_base + offset) = value;
-    IMXDPUV2_BE_TRACE_REG("##write reg 0x%08x <-- val 0x%08x\n", (uint32_t)offset, (uint32_t)value);
+    *(volatile uint32_t *) ((uintptr_t)imxdpu->regs_base + offset) = value;
 }
 
 int  imxdpuv2_be_cs_blit(imxdpuv2_info *imxdpu, struct be_blit_cfg *cfg);
