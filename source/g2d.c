@@ -2903,6 +2903,14 @@ int g2d_copy(void *handle, struct g2d_buf *d, struct g2d_buf* s, int size)
 
     if(!blit_size)
     {
+        if(!s->buf_vaddr) {
+            g2d_printf("%s: Invalid source vaddr !\n", __FUNCTION__);
+            return G2D_STATUS_FAIL;
+        }
+        if(!d->buf_vaddr) {
+            g2d_printf("%s: Invalid destination vaddr !\n", __FUNCTION__);
+            return G2D_STATUS_FAIL;
+        }
         memcpy((void*)d->buf_vaddr, (void*)s->buf_vaddr, size);
         return G2D_STATUS_OK;
     }
@@ -3255,6 +3263,10 @@ CacheNewPool(struct g2d_allocator_options *const opts)
 		};
 		++g2d_buf_cache.preAllocCount;
 	    }
+		/* Release the memory used for preallocated buffer list.
+		* This list was allocated in allocator open() method. */
+		free(opts->preallocated_buffer_size_list);
+		opts->preallocated_buffer_size_list = NULL;
 	}
 
 	/* No "maximum cache size exceeded" until the maximum size is exceeded */
@@ -3419,15 +3431,17 @@ CachePutPoolBuf(struct g2d_buf *const buf)
 #endif
     /* Find buf in the cache */
     struct g2dCacheBuf *foundBuf = NULL;
+    bool found = false;
     for (size_t i = 0; i < g2d_buf_cache.count; ++i) {
         if (g2d_buf_cache.pool[i].bufPtr == buf) {
             CachePrintf("put g2d_buf %p", buf);
             foundBuf = &g2d_buf_cache.pool[i];
+            found = true;
             break;
         }
     }
     /* buf not found.  Bug in the g2d code? */
-    if (!foundBuf) {
+    if (!found) {
         g2d_printf("attempted to put g2d_buf %p that is not in cache", buf);
     #if defined(INTEGRITY)
         ReleaseLocalMutex(g2d_buf_cache.mutex);
@@ -3806,6 +3820,10 @@ int g2d_get_warp_coordinates_from_dct_file(void *handle, const char *file_name,
     }
     if (!coord_buf) {
         g2d_printf("Invalid pointer for g2d_buf!\n");
+        return -1;
+    }
+    if (coord_buf->buf_vaddr == NULL) {
+        g2d_printf("Invalid g2d_buf!\n");
         return -1;
     }
     if (!coord) {

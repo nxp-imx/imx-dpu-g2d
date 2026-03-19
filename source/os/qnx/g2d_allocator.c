@@ -134,6 +134,9 @@ struct g2d_buf * g2d_buf_alloc(int devfd, int size, int cacheable)
     struct g2d_buf *buf = NULL;
     struct g2d_buf_context *bufctx = NULL;
     
+    (void)cacheable;    /* Ignore function attributes */
+    (void)devfd;
+
     virtAddr = mmap(0, size, PROT_READ|PROT_WRITE|PROT_NOCACHE, MAP_SHARED|MAP_NOINIT, devfd, 0);
     if( virtAddr == MAP_FAILED ) {
         g2d_printf("%s: mmap failed: %s", __FUNCTION__, strerror(errno));
@@ -172,9 +175,6 @@ struct g2d_buf * g2d_buf_alloc(int devfd, int size, int cacheable)
     buf->buf_size = (int)size;
 
     return buf;
-    (void)cacheable;
-    (void)devfd;
-
 }
 
 int g2d_buf_free(int devfd, struct g2d_buf *buf)
@@ -182,6 +182,7 @@ int g2d_buf_free(int devfd, struct g2d_buf *buf)
     int status = G2D_STATUS_OK;
     struct g2d_buf_context *bufctx = NULL;
 
+    (void)devfd;    /* Ignore function attribute */
     if(!buf)
     {
         g2d_printf("%s: invalid g2d buffer !", __FUNCTION__);
@@ -195,16 +196,17 @@ int g2d_buf_free(int devfd, struct g2d_buf *buf)
         free(bufctx);
     }
 
-    status = munmap(buf->buf_vaddr, buf->buf_size);
-    if(status != G2D_STATUS_OK)
-    {
-        g2d_printf("%s: unmap buffer virtual address failed !", __FUNCTION__);
+    if (buf->buf_vaddr != NULL) {
+        status = munmap(buf->buf_vaddr, buf->buf_size);
+        if(status != G2D_STATUS_OK)
+        {
+            g2d_printf("%s: unmap buffer virtual address failed !", __FUNCTION__);
+        }
     }
 
     free(buf);
 
     return status;
-    (void)devfd;
 }
 
 struct g2d_buf * g2d_buf_alloc_from_fd(int devfd, int dmafd)
