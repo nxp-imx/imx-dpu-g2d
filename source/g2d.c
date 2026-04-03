@@ -1853,12 +1853,9 @@ static int g2d_blitEx_internal(void *handle,
 
         g2d_disable(handle,G2D_BLEND);
         g2d_disable(handle,G2D_GLOBAL_ALPHA);
+        context->clipping2D = g2dFALSE;
 
-        if (upscale)
-        {
-            context->clipping2D = g2dFALSE;
-        }
-        else
+        if (!upscale)
         {
              tmpRot = src->rot;
              src->rot = G2D_ROTATION_0;
@@ -1884,18 +1881,16 @@ static int g2d_blitEx_internal(void *handle,
         {
             g2d_enable(handle,G2D_GLOBAL_ALPHA);
         }
+        context->clipping2D = clipping2D;
+
         if (upscale)
         {
-            /* Restore clipping2D in the context after calling g2d_blitEx */
-            context->clipping2D = clipping2D;
             tmpSurf->base.rot = dst->rot = G2D_ROTATION_0;
         }
         else
         {
             src->rot = tmpRot;
             tmpSurf->base.rot = tmpRot;
-
-            context->clipping2D = g2dFALSE;
         }
 
         ret = g2d_blitEx_internal(handle,tmpSurf,dstEx);
