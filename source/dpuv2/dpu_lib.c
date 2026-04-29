@@ -844,18 +844,7 @@ int DpuDisableRotationWorkaround(dpuCtxPtr pCtx)
  */
 int DpuEnableDmaFd(dpuCtxPtr pCtx)
 {
-    blitConfigPtr pBlitCfg = &pCtx->blitCfg;
-
-    pBlitCfg->imxdpuv2_use_dma_fd = 1;
-
-    pBlitCfg->imxdpuv2_plane_info.src_plane_fd[0] =
-    pBlitCfg->imxdpuv2_plane_info.src_plane_fd[1] =
-    pBlitCfg->imxdpuv2_plane_info.src_plane_fd[2] = -1;
-
-    pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[0] =
-    pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[1] =
-    pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[2] = -1;
-
+    EnableFlag(pCtx, USE_DMA_FD);
     return 0;
 }
 
@@ -867,9 +856,7 @@ int DpuEnableDmaFd(dpuCtxPtr pCtx)
  */
 int DpuDisableDmaFd(dpuCtxPtr pCtx)
 {
-    blitConfigPtr pBlitCfg = &pCtx->blitCfg;
-
-    pBlitCfg->imxdpuv2_use_dma_fd = 0;
+    DisableFlag(pCtx, USE_DMA_FD);
     return 0;
 }
 #endif
@@ -3457,6 +3444,18 @@ int DpuBlit(dpuCtxPtr pCtx)
          * surface setup to the first strip */
         DpuSurfaceInfoStrip(pCtx, 0);
     }
+#if defined(LINUX)
+    if(pCtx->state.flag & USE_DMA_FD) {
+        pBlitCfg->imxdpuv2_use_dma_fd = 1;
+        pBlitCfg->imxdpuv2_plane_info.src_plane_fd[0] =
+        pBlitCfg->imxdpuv2_plane_info.src_plane_fd[1] =
+        pBlitCfg->imxdpuv2_plane_info.src_plane_fd[2] = -1;
+
+        pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[0] =
+        pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[1] =
+        pBlitCfg->imxdpuv2_plane_info.dst_plane_fd[2] = -1;
+    }
+#endif
     DpuProgramFetchDecode(pCtx,&pBlitCfg->fetch_decode);
     DpuProgramFetchPersp(pCtx,&pBlitCfg->fetch_persp);
     DpuProgramFetchEco(pCtx,&pBlitCfg->fetch_eco);

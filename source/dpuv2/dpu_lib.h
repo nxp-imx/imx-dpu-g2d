@@ -38,6 +38,9 @@
 #define USE_90_270_ROT_WORKAROUND           0x00200000
 #define USE_SRC_CONST_ALPHA                0x00400000
 #define USE_SEC_CONST_ALPHA                0x00800000
+#if defined(LINUX)
+#define USE_DMA_FD                         0x01000000
+#endif
 
 #define DPU_HW_SKIP                        0x10000000
 #define DPU_HW_NEUTRAL                     0x20000000
