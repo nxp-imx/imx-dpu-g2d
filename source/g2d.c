@@ -41,7 +41,8 @@
     ((fmt) == G2D_UYVY)|| \
     ((fmt) == G2D_VYUY)|| \
     ((fmt) == G2D_NV16)|| \
-    ((fmt) == G2D_NV61))
+    ((fmt) == G2D_NV61)|| \
+    ((fmt) == G2D_NV12_P010))
 
 #define IS_PACKED_YUV(fmt) (\
     ((fmt) == G2D_YUYV) || \
@@ -53,7 +54,8 @@
     ((fmt) == G2D_NV12)|| \
     ((fmt) == G2D_NV21)|| \
     ((fmt) == G2D_NV16)|| \
-    ((fmt) == G2D_NV61))
+    ((fmt) == G2D_NV61)|| \
+    ((fmt) == G2D_NV12_P010))
 
 #define IS_YUV_3PLANE(fmt) (\
     ((fmt) == G2D_I420)|| \
@@ -73,7 +75,8 @@
     ((fmt) == G2D_NV12)|| \
     ((fmt) == G2D_I420)|| \
     ((fmt) == G2D_YV12)|| \
-    ((fmt) == G2D_NV21))
+    ((fmt) == G2D_NV21)|| \
+    ((fmt) == G2D_NV12_P010))
 
 #define HAS_ALPHA(fmt) (\
     ((fmt) == G2D_RGBA8888)|| \
@@ -734,6 +737,11 @@ __g2d_format_to_dpu_format(enum g2d_format format)
     case G2D_NV61:
         dpuSurfFormat = DPU_SURF_FORMAT_NV61;
         break;
+#if BUILD_DPU_VERSION == 2
+    case G2D_NV12_P010:
+        dpuSurfFormat = DPU_SURF_FORMAT_NV12_P010;
+        break;
+#endif
     default:
         g2d_printf("ERROR: unknown G2D color format: 0x%x\n", format);
         break;
@@ -1606,6 +1614,7 @@ static int g2d_blitEx_internal(void *handle,
     case G2D_NV21:
     case G2D_I420:
     case G2D_YV12:
+    case G2D_NV12_P010:
         /* YUV420 formats */
         if(EVEN_ALIGN(src->bottom) == src->top) {
             ret = G2D_STATUS_OK;
@@ -2431,6 +2440,7 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
         case G2D_NV21:
         case G2D_I420:
         case G2D_YV12:
+        case G2D_NV12_P010:
             /* YUV420 formats */
             src->left   = EVEN_ALIGN(src->left);
             src->top    = EVEN_ALIGN(src->top);

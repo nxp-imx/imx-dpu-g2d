@@ -82,6 +82,10 @@ enum g2d_format
      G2D_VYUY                 = 27,   /* 1 plane 422 format; [0:7] V; [8:15; Y; [16:23] U; [24:31] Y */
      G2D_NV16                 = 28,   /* 2 plane 422 format; plane 1: [0:7] Y ; plane 2: [0:7] U; [8:15] V */
      G2D_NV61                 = 29,   /* 2 plane 422 format; plane 1: [0:7] Y ; plane 2: [0:7] V; [8:15] U */
+
+     G2D_NV12_P010            = 30,   /* 2 plane 420 format; plane 1: [0:5] don't care [6:15] Y;
+                                       *                     plane 2: [0:5] don't care [6:15] U; [16:21] don't care [22:31] V
+                                       */
 };
 
 enum g2d_blend_func

@@ -54,7 +54,8 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
                             fmt == DPU_SURF_FORMAT_NV16 || \
                             fmt == DPU_SURF_FORMAT_NV61 || \
                             fmt == DPU_SURF_FORMAT_I420 || \
-                            fmt == DPU_SURF_FORMAT_YV12)
+                            fmt == DPU_SURF_FORMAT_YV12 || \
+                            fmt == DPU_SURF_FORMAT_NV12_P010)
 #define IS_YUV(fmt)        (IS_PACKED_YUV(fmt) || IS_PLANAR_YUV(fmt))
 
 #define DBG_DEBUG		3
@@ -1458,6 +1459,15 @@ static int DpuSetSurfInfo(dpuSurfPtr pSurf)
             pSurf->plane[1].colorBits   = RBIT(0)|GBIT(8)|BBIT(8)|ABIT(0);
             pSurf->plane[1].colorShift  = RSHL(0)|GSHL(8)|BSHL(0)|ASHL(0);
             break;
+        case DPU_SURF_FORMAT_NV12_P010:
+            pSurf->colorFormat  = DPU_SURF_COLOR_FORMAT_YUV_2PLANE_420;
+            pSurf->plane[0].bpp = 16;
+            pSurf->plane[0].colorBits   = RBIT(10)|GBIT(0)|BBIT(0)|ABIT(0);
+            pSurf->plane[0].colorShift  = RSHL(6)|GSHL(0)|BSHL(0)|ASHL(0);
+            pSurf->plane[1].bpp = 32;
+            pSurf->plane[1].colorBits   = RBIT(0)|GBIT(10)|BBIT(10)|ABIT(0);
+            pSurf->plane[1].colorShift  = RSHL(0)|GSHL(6)|BSHL(22)|ASHL(0);
+            break;
         default:
             dbg(DBG_ERR, "unknown surface format\n");
             ret = -1;
@@ -2638,6 +2648,8 @@ int DpuProgramStore(dpuCtxPtr pCtx, struct store_unit *store)
     {
         if(pSurf->plane[1].phyAddr != 0) {
             pPlane = &pSurf->plane[1];
+            store->color_bits |= pPlane->colorBits;
+            store->color_shift |= pPlane->colorShift;
             DpuSetReg(&store->buf_address1,(pPlane->phyAddr+pPlane->offset) & 0xFFFFFFFF,
                        IMXDPUV2_STORE9_BASEADDRESS1_PIXENG_STORE9_BASEADDRESS1_SHIFT,
                        IMXDPUV2_STORE9_BASEADDRESS1_PIXENG_STORE9_BASEADDRESS1_MASK);
@@ -2680,6 +2692,8 @@ int DpuProgramStore(dpuCtxPtr pCtx, struct store_unit *store)
 
         if(pSurf->plane[2].phyAddr != 0) {
             pPlane = &pSurf->plane[2];
+            store->color_bits |= pPlane->colorBits;
+            store->color_shift |= pPlane->colorShift;
             DpuSetReg(&store->buf_address2,(pPlane->phyAddr+pPlane->offset) & 0xFFFFFFFF,
                        IMXDPUV2_STORE9_BASEADDRESS2_PIXENG_STORE9_BASEADDRESS2_SHIFT,
                        IMXDPUV2_STORE9_BASEADDRESS2_PIXENG_STORE9_BASEADDRESS2_MASK);
@@ -2717,9 +2731,6 @@ int DpuProgramStore(dpuCtxPtr pCtx, struct store_unit *store)
                         IMXDPUV2_STORE9_DESTINATIONBUFFERATTRIBUTES2_PIXENG_STORE9_BITSPERPIXEL2_SHIFT,
                         IMXDPUV2_STORE9_DESTINATIONBUFFERATTRIBUTES2_PIXENG_STORE9_BITSPERPIXEL2_MASK);
         }
-
-        store->color_bits = 0x8080800;
-        store->color_shift = pPlane->colorShift;
     }
 
     return 0;
