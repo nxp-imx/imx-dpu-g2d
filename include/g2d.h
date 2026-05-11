@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2013-2016 Freescale Semiconductor, Inc.
- * Copyright 2017-2025 NXP
+ * Copyright 2017-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -30,6 +30,7 @@
  *	2024-11-13         Guangliu Ding     2.3            support deinterlace/48bit address/dct api
  *	2025-04-17         Erkai Ji          2.4            Add PXP version support
  *	2025-08-25         Guangliu Ding     2.5            support dmabuf fd in src/dst buffer
+ *	2026-05-11         Guangliu Ding     2.6            support P010 (10bit NV12)
 
 */
 
@@ -41,7 +42,7 @@ extern "C"  {
 #endif
 
 #define G2D_VERSION_MAJOR   2
-#define G2D_VERSION_MINOR   5
+#define G2D_VERSION_MINOR   6
 #define G2D_VERSION_PATCH   0
 
 enum g2d_format

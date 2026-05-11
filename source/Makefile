@@ -20,7 +20,7 @@ OBJS := g2d.o dpu_lib.o dpu_ioctl.o g2d_utils.o g2d_ocl.o
 
 SONAME_VERSION := 2
 #API version
-API_VERSION := $(SONAME_VERSION).5.0
+API_VERSION := $(SONAME_VERSION).6.0
 
 #Library name used in application
 LIBRARY := libg2d.so
