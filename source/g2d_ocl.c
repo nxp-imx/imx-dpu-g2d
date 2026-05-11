@@ -77,7 +77,7 @@ char  g_tile2linear_kernel []=
 "#pragma unroll 		\n"
 "__kernel void convert_10_to_8_bits (__global unsigned char *buf_base, 		\n"
 "                                   __global unsigned char *pbuffer, 		\n"
-"                                   int nPicWidth, int stride, int vtile)	\n"
+"                                   int nDstStride, int stride, int vtile)	\n"
 "{   \n"
 "    int x = get_global_id(0);\n"
 "    int y = get_global_id(1);\n"
@@ -86,7 +86,7 @@ char  g_tile2linear_kernel []=
 "    int sy = dy + y;\n"
 "    {\n"
 "        int sx = x * 5;\n"
-"        uchar *outbuf = pbuffer + sy * nPicWidth + x * 4;\n"
+"        uchar *outbuf = pbuffer + sy * nDstStride + x * 4;\n"
 "        uchar *pbuf = buf_base + (sy >> 7) * stride + ((sy & 127) << 3) + ((sx >> 3) << 10);\n"
 "        int j_in_src = sx & 7;\n"
 "        uchar8 input_bytes = vload8(0, pbuf + j_in_src);\n"
@@ -115,7 +115,7 @@ char  g_tile2linear_kernel []=
 "\n"
 "__kernel void read_row_of_tiles (__global unsigned char *buf_base,\n"
 "                                 __global unsigned char *pbuffer,\n"
-"                                 int nPicWidth, int stride, int vtile)\n"
+"                                 int nDstStride, int stride, int vtile)\n"
 "{\n"
 "    int x = get_global_id(0);\n"
 "    int y = get_global_id(1);\n"
@@ -123,7 +123,7 @@ char  g_tile2linear_kernel []=
 "    int sy = vtile*128 + y;\n"
 "    {\n"
 "        int base_offset = (sy >> 7) * stride + x * 1024 + (sy & 127) * 8;\n"
-"        int buf_offset = (sy * nPicWidth) + (x * 8);\n"
+"        int buf_offset = (sy * nDstStride) + (x * 8);\n"
 "\n"
 "        uchar8 bytes = vload8(0, buf_base + base_offset);\n"
 "        vstore8(bytes, 0, pbuffer + buf_offset);\n"
@@ -132,7 +132,7 @@ char  g_tile2linear_kernel []=
 "__kernel void convert_yuyv_to_nv12 (__global unsigned char *buf_base,\n"
 "                                    __global unsigned char *buf_luma,\n"
 "                                    __global unsigned char *buf_chroma,\n"
-"                                    int nPicWidth, int stride, int vtile)\n"
+"                                    int nDstStride, int stride, int vtile)\n"
 "{\n"
 "    int x = get_global_id(0);\n"
 "    int y = get_global_id(1);\n"
@@ -143,7 +143,7 @@ char  g_tile2linear_kernel []=
 "        uchar16 yuyv = vload16(0, pbuf);\n"
 "\n"
 "        uchar8 y8 = yuyv.s02468ace;\n"
-"        vstore8(y8, 0, buf_luma + x * 8 + nPicWidth * sy);\n"
+"        vstore8(y8, 0, buf_luma + x * 8 + nDstStride * sy);\n"
 "\n"
 "        if (sy & 1)\n"
 "        {\n"
@@ -151,14 +151,14 @@ char  g_tile2linear_kernel []=
 "            yuyv = vload16(0, pbuf - stride);\n"
 "\n"
 "            uv8 = convert_uchar8((convert_ushort8(uv8) + convert_ushort8(yuyv.s13579bdf)) >> 1);\n"
-"            vstore8(uv8, 0, buf_chroma + x * 8 + nPicWidth * (sy >> 1));\n"
+"            vstore8(uv8, 0, buf_chroma + x * 8 + nDstStride * (sy >> 1));\n"
 "        }\n"
 "    }\n"
 "}\n"
 "__kernel void convert_yuyv_to_nv21 (__global unsigned char *buf_base,\n"
 "                                    __global unsigned char *buf_luma,\n"
 "                                    __global unsigned char *buf_chroma,\n"
-"                                    int nPicWidth, int stride, int vtile)\n"
+"                                    int nDstStride, int stride, int vtile)\n"
 "{\n"
 "    int x = get_global_id(0);\n"
 "    int y = get_global_id(1);\n"
@@ -169,7 +169,7 @@ char  g_tile2linear_kernel []=
 "        uchar16 yuyv = vload16(0, pbuf);\n"
 "\n"
 "        uchar8 y8 = yuyv.s02468ace;\n"
-"        vstore8(y8, 0, buf_luma + x * 8 + nPicWidth * sy);\n"
+"        vstore8(y8, 0, buf_luma + x * 8 + nDstStride * sy);\n"
 "\n"
 "        if (sy & 1)\n"
 "        {\n"
@@ -177,7 +177,7 @@ char  g_tile2linear_kernel []=
 "            yuyv = vload16(0, pbuf - stride);\n"
 "\n"
 "            uv8 = convert_uchar8((convert_ushort8(uv8) + convert_ushort8(yuyv.s3175b9fd)) >> 1);\n"
-"            vstore8(uv8, 0, buf_chroma + x * 8 + nPicWidth * (sy >> 1));\n"
+"            vstore8(uv8, 0, buf_chroma + x * 8 + nDstStride * (sy >> 1));\n"
 "        }\n"
 "    }\n"
 "}\n";
@@ -252,7 +252,7 @@ int g2d_opencl_conversion(void *context, struct g2d_surfaceEx *srcEx, struct g2d
 {
    int status = G2D_STATUS_OK;
    unsigned int vtile = 0;
-   unsigned int  nPicWidth, nPicHeight, nStride;
+   unsigned int  nDstStride, nPicHeight, nStride;
    unsigned int h_tiles, v_tiles;
    int size1, size2, uDstLumaSize;
    size_t global2d[2];
@@ -277,7 +277,7 @@ int g2d_opencl_conversion(void *context, struct g2d_surfaceEx *srcEx, struct g2d
        return G2D_STATUS_FAIL;
    }
 
-   nPicWidth = dst->width;
+   nDstStride = dst->stride;
    nPicHeight= dst->height;
    nStride = src->stride;
 
@@ -324,16 +324,16 @@ int g2d_opencl_conversion(void *context, struct g2d_surfaceEx *srcEx, struct g2d
 
    if (srcEx->tiling == G2D_AMPHION_TILED_10BIT)
    {
-       h_tiles = (nPicWidth + 3) / 4;
+       h_tiles = (nDstStride + 3) / 4;
    }
    else
    {
-       h_tiles = (nPicWidth + 7) / 8;
+       h_tiles = (nDstStride + 7) / 8;
    }
 
    size1 = nStride * nPicHeight;  //luma src data size
    size2 = size1 / 2;   //chroma src data size
-   uDstLumaSize= nPicWidth * nPicHeight;
+   uDstLumaSize= nDstStride * nPicHeight;
 
    data = (void*)(unsigned long)(unsigned int)src->planes[0];
    mem_base_luma= clCreateBuffer (ocl_context->context, CL_MEM_USE_HOST_PHYSICAL_ADDR_VIV | CL_MEM_USE_UNCACHED_HOST_MEMORY_VIV | CL_MEM_READ_ONLY, size1, data, &ret);
@@ -409,7 +409,7 @@ int g2d_opencl_conversion(void *context, struct g2d_surfaceEx *srcEx, struct g2d
        clSetKernelArg(g2d_opencl_kernel, 0, sizeof(cl_mem), &mem_base_luma);
        clSetKernelArg(g2d_opencl_kernel, 1, sizeof(cl_mem), &mem_pbuffer_luma);
        clSetKernelArg(g2d_opencl_kernel, 2, sizeof(cl_mem), &mem_pbuffer_chroma);
-       clSetKernelArg(g2d_opencl_kernel, 3, sizeof(int), &nPicWidth);
+       clSetKernelArg(g2d_opencl_kernel, 3, sizeof(int), &nDstStride);
        clSetKernelArg(g2d_opencl_kernel, 4, sizeof(int), &nStride);
 
        if (v_tiles > 0)
@@ -435,7 +435,7 @@ int g2d_opencl_conversion(void *context, struct g2d_surfaceEx *srcEx, struct g2d
    clSetKernelArg(g2d_opencl_kernel, 0, sizeof(cl_mem), &mem_base_luma);
    clSetKernelArg(g2d_opencl_kernel, 1, sizeof(cl_mem), &mem_pbuffer_luma);
 
-   clSetKernelArg(g2d_opencl_kernel, 2, sizeof(int), &nPicWidth);
+   clSetKernelArg(g2d_opencl_kernel, 2, sizeof(int), &nDstStride);
    clSetKernelArg(g2d_opencl_kernel, 3, sizeof(int), &nStride);
 
    if (v_tiles > 0)
