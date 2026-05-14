@@ -1797,6 +1797,12 @@ static int g2d_blitEx_internal(void *handle,
         int global_alpha_enable = context->global_alpha_enable;
         int bpp;   /* Bytes per pixel */
         g2dBOOL clipping2D = context->clipping2D;
+#if PLANE_DMABUF_FD_SUPPORT
+        int use_dma_fd = context->use_dma_fd;
+        int dst_plane_fd[3];
+        unsigned int dst_plane_offset[3];
+        int i;
+#endif
 
         tmpRot = dst->rot;
 
@@ -1838,7 +1844,17 @@ static int g2d_blitEx_internal(void *handle,
             /* The error message is already issued in the GetTemporarySurface() call */
             return G2D_STATUS_FAIL;
         }
+#if PLANE_DMABUF_FD_SUPPORT
+        if (use_dma_fd) {
+            for (i=0; i < 3; i++) {
+                dst_plane_fd[i] = context->dst_plane_fd[i];
+                dst_plane_offset[i] = context->dst_plane_offset[i];
+            }
 
+            context->dst_plane_fd[0] = g2d_buf_export_fd(tmpBuf);
+            context->dst_plane_offset[0] = 0;
+        }
+#endif
         tmpSurf->base.planes[0] = tmpBuf->buf_paddr;
         tmpSurf->base.left = 0;
         tmpSurf->base.top = 0;
@@ -1870,7 +1886,18 @@ static int g2d_blitEx_internal(void *handle,
         g2d_finish(handle);                   /* Wait for the finish of blit to temporary buffer. This is to synchronize multiple DPUs,
                                                  so one DPU will not try to use data the second DPU is still processing. */
 #endif
+#if PLANE_DMABUF_FD_SUPPORT
+        if (use_dma_fd) {
+            context->use_dma_fd = use_dma_fd;
 
+            context->src_plane_fd[0] = g2d_buf_export_fd(tmpBuf);
+            context->src_plane_offset[0] = 0;
+            for (i=0; i < 3; i++) {
+                context->dst_plane_fd[i] = dst_plane_fd[i];
+                context->dst_plane_offset[i] = dst_plane_offset[i];
+            }
+        }
+#endif
         tmpSurf->base.blendfunc = src->blendfunc;
         tmpSurf->base.global_alpha = src->global_alpha;
         if(blending)
