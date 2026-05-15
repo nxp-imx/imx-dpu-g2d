@@ -2325,6 +2325,10 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
 #if WARP_DEWARP_STRIPE_MODE_SUPPORT
     int tmpSrcLeft, tmpSrcRight, tmpDstLeft, tmpDstRight;
 #endif
+#if PLANE_DMABUF_FD_SUPPORT
+    int dst_plane_fd[3];
+    unsigned int dst_plane_offset[3];
+#endif
     DPU_SURF_COLOR_SPACE yuvMode = DPU_SURF_COLOR_SPACE_YUV_BT601_SWING_FULL;
 
     struct g2d_surface *src = (struct g2d_surface *)srcEx;
@@ -2489,7 +2493,17 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
         default:
             break;
         }
+#if PLANE_DMABUF_FD_SUPPORT
+        if (context->use_dma_fd) {
+            for (i=0; i < 3; i++) {
+                dst_plane_fd[i] = context->dst_plane_fd[i];
+                dst_plane_offset[i] = context->dst_plane_offset[i];
+            }
 
+            context->dst_plane_fd[0] = g2d_buf_export_fd(tmpBuf);
+            context->dst_plane_offset[0] = 0;
+        }
+#endif
         tmpSurf->base.planes[0] = tmpBuf->buf_paddr;
         tmpSurf->base.left = srcBackupSurf->left - src->left;
         tmpSurf->base.top = srcBackupSurf->top - src->top;
@@ -2522,14 +2536,29 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
         DpuSetDstPlane(dpuHandle, 0, dst->planes[1], dst->format == G2D_YV12 ? 2 : 1);
         DpuSetDstPlane(dpuHandle, 0, dst->planes[2], dst->format == G2D_YV12 ? 1 : 2);
         DpuSetDstRec(dpuHandle, tmpSurf->base.left, tmpSurf->base.top, tmpSurf->base.right, tmpSurf->base.bottom);
-
+#if PLANE_DMABUF_FD_SUPPORT
+    if (context->use_dma_fd) {
+        DpuEnableDmaFd(dpuHandle);
+        DpuSetSrcPlaneFd(dpuHandle, context->src_plane_fd, context->src_plane_offset);
+        DpuSetDstPlaneFd(dpuHandle, context->dst_plane_fd, context->dst_plane_offset);
+    }
+#endif
         DpuBlit(dpuHandle);
         DpuDispatch(dpuHandle, imxdpu_id);
         DpuFlush(dpuHandle);
 
         copySurface(&tmpSurf->base, src);
         src->format = G2D_RGBA8888;
-
+#if PLANE_DMABUF_FD_SUPPORT
+        if (context->use_dma_fd) {
+            context->src_plane_fd[0] = g2d_buf_export_fd(tmpBuf);
+            context->src_plane_offset[0] = 0;
+            for (i=0; i < 3; i++) {
+                context->dst_plane_fd[i] = dst_plane_fd[i];
+                context->dst_plane_offset[i] = dst_plane_offset[i];
+            }
+        }
+#endif
     }
 
     context->stretch = g2dFALSE;
