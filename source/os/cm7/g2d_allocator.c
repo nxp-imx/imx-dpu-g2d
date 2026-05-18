@@ -1,7 +1,7 @@
 /*
 *  Copyright 2024-2025 NXP
 *
-*  SPDX-License-Identifier: BSD-3-Clauses
+*  SPDX-License-Identifier: BSD-3-Clause
 *
 *  g2d_allocator.c
 *  buffer allocation for bare-metal CM7
