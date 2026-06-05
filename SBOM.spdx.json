@@ -2,23 +2,23 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-03-13T05:56:27Z",
+    "created": "2026-06-02T02:44:05Z",
     "creators": [
       "Organization: NXP"
     ],
     "licenseListVersion": "3.26"
   },
-  "name": "imx-dpu-g2d-imx_2.5",
+  "name": "imx-dpu-g2d-lf-6.18.20-2.0.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/07e9ca88-543b-4111-bfbe-436c97936edd",
+  "documentNamespace": "https://nxp.com/spdx/d856280a-33b2-4945-8853-710e24be15dd",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-07e9ca88-543b-4111-bfbe-436c97936edd",
+      "SPDXID": "SPDXRef-package-d856280a-33b2-4945-8853-710e24be15dd",
       "name": "imx-dpu-g2d",
-      "versionInfo": "imx_2.5",
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "NOASSERTION",
-      "downloadLocation": "NOASSERTION",
+      "versionInfo": "lf-6.18.20-2.0.0",
+      "licenseConcluded": "(BSD-3-Clause)",
+      "licenseDeclared": "(BSD-3-Clause)",
+      "downloadLocation": "https://github.com/nxp-imx/imx-dpu-g2d -b lf-6.18.20-2.0.0",
       "originator": "Organization: NXP",
       "supplier": "NOASSERTION",
       "externalRefs": [],
@@ -29,7 +29,7 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-07e9ca88-543b-4111-bfbe-436c97936edd"
+      "relatedSpdxElement": "SPDXRef-package-d856280a-33b2-4945-8853-710e24be15dd"
     }
   ]
 }
