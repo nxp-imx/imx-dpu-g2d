@@ -186,6 +186,12 @@ int g2d_init_opencl(void **context)
 {
     cl_int ret;
 
+    if (!context)
+    {
+        g2d_printf("%s NULL context pointer\n", __FUNCTION__);
+        return G2D_STATUS_FAIL;
+    }
+
     struct opencl_context *ocl_context = (struct opencl_context *)malloc(sizeof(struct opencl_context));
     if (!ocl_context)
     {
@@ -240,10 +246,7 @@ int g2d_init_opencl(void **context)
         return G2D_STATUS_FAIL;
     }
 
-    if (context)
-    {
-        *context = ocl_context;
-    }
+    *context = ocl_context;
 
     return G2D_STATUS_OK;
 }
