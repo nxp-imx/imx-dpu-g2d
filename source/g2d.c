@@ -2326,8 +2326,8 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
     int tmpSrcLeft, tmpSrcRight, tmpDstLeft, tmpDstRight;
 #endif
 #if PLANE_DMABUF_FD_SUPPORT
-    int dst_plane_fd[3];
-    unsigned int dst_plane_offset[3];
+    int dst_plane_fd[3], tmp_fd[3];
+    unsigned int dst_plane_offset[3], tmp_offset[3];
 #endif
     DPU_SURF_COLOR_SPACE yuvMode = DPU_SURF_COLOR_SPACE_YUV_BT601_SWING_FULL;
 
@@ -2539,7 +2539,15 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
 #if PLANE_DMABUF_FD_SUPPORT
     if (context->use_dma_fd) {
         DpuEnableDmaFd(dpuHandle);
-        DpuSetSrcPlaneFd(dpuHandle, context->src_plane_fd, context->src_plane_offset);
+        /* Workaround: YV12 stores Cr in plane[1] and Cb in plane[2],
+         * swap them to match the I420 layout expected by the DPU. */
+        if (src->format == G2D_YV12) {
+            tmp_fd[0] = context->src_plane_fd[0]; tmp_fd[1] = context->src_plane_fd[2]; tmp_fd[2] = context->src_plane_fd[1];
+            tmp_offset[0] = context->src_plane_offset[0]; tmp_offset[1] = context->src_plane_offset[2]; tmp_offset[2] = context->src_plane_offset[1];
+            DpuSetSrcPlaneFd(dpuHandle, tmp_fd, tmp_offset);
+        } else {
+            DpuSetSrcPlaneFd(dpuHandle, context->src_plane_fd, context->src_plane_offset);
+        }
         DpuSetDstPlaneFd(dpuHandle, context->dst_plane_fd, context->dst_plane_offset);
     }
 #endif
@@ -2614,8 +2622,22 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
 #if PLANE_DMABUF_FD_SUPPORT
     if (context->use_dma_fd) {
         DpuEnableDmaFd(dpuHandle);
-        DpuSetSrcPlaneFd(dpuHandle, context->src_plane_fd, context->src_plane_offset);
-        DpuSetDstPlaneFd(dpuHandle, context->dst_plane_fd, context->dst_plane_offset);
+        /* Workaround: YV12 stores Cr in plane[1] and Cb in plane[2],
+         * swap them to match the I420 layout expected by the DPU. */
+        if (src->format == G2D_YV12) {
+            tmp_fd[0] = context->src_plane_fd[0]; tmp_fd[1] = context->src_plane_fd[2]; tmp_fd[2] = context->src_plane_fd[1];
+            tmp_offset[0] = context->src_plane_offset[0]; tmp_offset[1] = context->src_plane_offset[2]; tmp_offset[2] = context->src_plane_offset[1];
+            DpuSetSrcPlaneFd(dpuHandle, tmp_fd, tmp_offset);
+        } else {
+            DpuSetSrcPlaneFd(dpuHandle, context->src_plane_fd, context->src_plane_offset);
+        }
+        if (dst->format == G2D_YV12) {
+            tmp_fd[0] = context->dst_plane_fd[0]; tmp_fd[1] = context->dst_plane_fd[2]; tmp_fd[2] = context->dst_plane_fd[1];
+            tmp_offset[0] = context->dst_plane_offset[0]; tmp_offset[1] = context->dst_plane_offset[2]; tmp_offset[2] = context->dst_plane_offset[1];
+            DpuSetDstPlaneFd(dpuHandle, tmp_fd, tmp_offset);
+        } else {
+            DpuSetDstPlaneFd(dpuHandle, context->dst_plane_fd, context->dst_plane_offset);
+        }
     }
 #endif
 
