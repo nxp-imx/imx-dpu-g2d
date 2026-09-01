@@ -2,23 +2,23 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-06-24T06:52:27Z",
+    "created": "2026-08-25T03:32:36Z",
     "creators": [
       "Organization: NXP"
     ],
     "licenseListVersion": "3.28"
   },
-  "name": "imx-dpu-g2d-android-16.0.0_2.0.0",
+  "name": "imx-dpu-g2d-lf-6.18.37-2.1.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/b825d6b9-739d-4294-8ad0-3530bd62ace4",
+  "documentNamespace": "https://nxp.com/spdx/dc2398d6-3131-416c-a7ab-434f47dd8a93",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-b825d6b9-739d-4294-8ad0-3530bd62ace4",
+      "SPDXID": "SPDXRef-package-dc2398d6-3131-416c-a7ab-434f47dd8a93",
       "name": "imx-dpu-g2d",
-      "versionInfo": "android-16.0.0_2.0.0",
-      "licenseConcluded": "(BSD-3-Clause)",
-      "licenseDeclared": "(BSD-3-Clause)",
-      "downloadLocation": "https://github.com/nxp-imx/imx-dpu-g2d",
+      "versionInfo": "lf-6.18.37-2.1.0",
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "downloadLocation": "https://github.com/nxp-imx/imx-dpu-g2d -b lf-6.18.37-2.1.0",
       "originator": "Organization: NXP",
       "supplier": "NOASSERTION",
       "externalRefs": [],
@@ -29,7 +29,7 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-b825d6b9-739d-4294-8ad0-3530bd62ace4"
+      "relatedSpdxElement": "SPDXRef-package-dc2398d6-3131-416c-a7ab-434f47dd8a93"
     }
   ]
 }
