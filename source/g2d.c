@@ -1723,9 +1723,21 @@ static int g2d_blitEx_internal(void *handle,
     }
 #endif
 
+    /* MA-25355: linear src needing both a src flip and a dst rotation.
+     * split_both_rot applies the src flip into the temporary buffer, then the
+     * dst rotation from the temporary buffer to the destination.
+     * Guard is restricted to a src flip (FLIP_H/FLIP_V) plus a non-zero dst
+     * rotation: a flip preserves dimensions, so pass-1 output matches the temp
+     * buffer geometry, and pass-2 becomes a rotate (plus optional scale) that
+     * cannot re-enter this path (temp src rot is 0, not a flip). */
+    g2dBOOL split_both_rot = (srcEx->tiling == G2D_LINEAR)
+                             && ((src->rot == G2D_FLIP_H) || (src->rot == G2D_FLIP_V))
+                             && (dst->rot != G2D_ROTATION_0);
+
     if(((srcEx->tiling & G2D_AMPHION_TILED) && (context->blending || context->global_alpha_enable))
        /* TODO remove below line when enable DPR rotation feature later */
        || ((srcEx->tiling != G2D_LINEAR) && (src->rot != G2D_ROTATION_0 || dst->rot != G2D_ROTATION_0))
+       || split_both_rot
       )
     {
         struct g2d_surfaceEx *tmpSurf;
@@ -1758,9 +1770,19 @@ static int g2d_blitEx_internal(void *handle,
             /* G2D_AMPHION_TILED implies NV12, no alpha channel needed */
             tmpSurf->base.format = G2D_RGBX8888;
         }
-        /* Force no rotation for the first blit into temporary buffer.
-         * Rotation will be performed in the second blit from temporary to destination buffer. */
-        srcEx->base.rot = G2D_ROTATION_0;
+        else if (split_both_rot) {
+            /* RGBA temp is single-plane; a YUV src gets converted to RGB during this blit. */
+            tmpSurf->base.planes[1] = 0;
+            tmpSurf->base.planes[2] = 0;
+            tmpSurf->base.format = G2D_RGBA8888;
+        }
+
+        /* For the non-split_both_rot path: force no rotation for the first blit into
+         * temporary buffer; rotation is performed in the second blit.
+         * For split_both_rot: keep src->rot (the flip) so pass 1 applies it. */
+        if (!split_both_rot) {
+            srcEx->base.rot = G2D_ROTATION_0;
+        }
 
         context->clipping2D = g2dFALSE;
 
@@ -1773,7 +1795,9 @@ static int g2d_blitEx_internal(void *handle,
             return ret;
         }
 
-        tmpSurf->base.rot = rot;
+        /* split_both_rot: pass 2 reads dst rotation from dstEx->base.rot directly;
+         * non-split path: carry the saved src rotation into the tmp->dst blit. */
+        tmpSurf->base.rot = split_both_rot ? G2D_ROTATION_0 : rot;
         tmpSurf->base.blendfunc = src->blendfunc;
         tmpSurf->base.global_alpha = src->global_alpha;
         if(blending) {
