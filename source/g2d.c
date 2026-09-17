@@ -3407,9 +3407,7 @@ CacheGetPoolBufUnlocked(size_t const size)
     }
     size_t bestIndex = g2d_buf_cache.count;
     size_t freeIndex = g2d_buf_cache.count;
-    size_t totalUsed = 0;
     for (size_t i = 0; i < g2d_buf_cache.count; ++i) {
-        totalUsed += g2d_buf_cache.pool[i].size;
         /* No poolBuf here, a free pool slot if we create a new buf */
         if (!g2d_buf_cache.pool[i].bufPtr) {
             freeIndex = i;
