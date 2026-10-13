@@ -56,12 +56,6 @@ static struct g2d_buf *g2d_buf_alloc(int devfd, int size, int cacheable)
     buf->buf_vaddr = memory;
     buf->buf_size = size;
 
-    if (buf->buf_paddr > 0xFFFFFFFF) {
-        g2d_printf("%s: Physical address is beyond 4G range, addr = %X, size = %d\n",
-                __FUNCTION__, buf->buf_paddr, buf->buf_size);
-        g2d_buf_free(devfd, buf);
-        return NULL;
-    }
     return buf;
 }
 
