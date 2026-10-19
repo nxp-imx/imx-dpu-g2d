@@ -409,6 +409,17 @@ static inline g2dBOOL use_opencl_for_2planeYUV(struct g2d_surfaceEx *srcEx, stru
 #define USE_OPENCL_FOR_2PLANEYUV(srcExt, dstExt) (g2dFALSE)
 #endif
 
+static inline int GetTmpBufSize(int width, int height, int bpp)
+{
+    uint64_t size;
+
+    if (width <= 0 || height <= 0 || bpp <= 0)
+        return -1;
+
+    size = (uint64_t)width * height * bpp;
+    return size > INT_MAX ? -1 : (int)size;
+}
+
 /**
  * This function allocates a temporary surface and buffer.
  * The temporary buffer is used in some blit operation as a storage for a intermediate step (e.g. rotation of packed yuv buffers.
@@ -425,7 +436,8 @@ static inline int GetTemporarySurface(struct g2dContext * context, struct g2d_su
 {
     struct g2d_buf *tmpBuf;
 
-    if((outSurf == NULL) || (outBuf == NULL)) {
+    if((outSurf == NULL) || (outBuf == NULL) || (size <= 0)) {
+        g2d_printf("%s: invalid tmp buffer!\n", __FUNCTION__);
         return G2D_STATUS_FAIL;
     }
 
@@ -1536,7 +1548,7 @@ static int g2d_blitEx_internal(void *handle,
         struct g2d_surfaceEx *tmpSurf = NULL;
         struct g2d_buf *tmpBuf = NULL;
 
-        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, src->width * src->height * 4) != G2D_STATUS_OK) {
+        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, GetTmpBufSize(src->width, src->height, 4)) != G2D_STATUS_OK) {
             /* The error message is already issued in the GetTemporarySurface() call */
             return G2D_STATUS_FAIL;
         }
@@ -1749,7 +1761,7 @@ static int g2d_blitEx_internal(void *handle,
         enum g2d_rotation rot = srcEx->base.rot;
         g2dBOOL clipping2D = context->clipping2D;
 
-        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, tmp_buffer_width * tmp_buffer_height * 4) != G2D_STATUS_OK) {
+        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, GetTmpBufSize(tmp_buffer_width, tmp_buffer_height, 4)) != G2D_STATUS_OK) {
             /* The error message is already issued in the GetTemporarySurface() call */
             return G2D_STATUS_FAIL;
         }
@@ -1872,7 +1884,7 @@ static int g2d_blitEx_internal(void *handle,
                 bpp = 3;
                 break;
         }
-        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, tmp_buffer_width * tmp_buffer_height * bpp) != G2D_STATUS_OK)
+        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, GetTmpBufSize(tmp_buffer_width, tmp_buffer_height, bpp)) != G2D_STATUS_OK)
         {
             /* The error message is already issued in the GetTemporarySurface() call */
             return G2D_STATUS_FAIL;
@@ -2480,7 +2492,7 @@ int g2d_blitEx_dispatch(void *handle, struct g2d_surfaceEx *srcEx,
         /* Back up src surface */
         copySurface(src, srcBackupSurf);
 
-        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, src->width * src->height * 4) != G2D_STATUS_OK) {
+        if (GetTemporarySurface(context, &tmpSurf, &tmpBuf, GetTmpBufSize(src->width, src->height, 4)) != G2D_STATUS_OK) {
             /* The error message is already issued in the GetTemporarySurface() call */
             return G2D_STATUS_FAIL;
         }
