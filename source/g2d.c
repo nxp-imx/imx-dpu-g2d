@@ -3762,6 +3762,8 @@ int g2d_set_warp_coordinates(void *handle, struct g2d_warp_coordinates *coord)
 #define WARP_ARB_DELTA_YX_OFFSET    32
 #define WARP_ARB_DELTA_YY_OFFSET    36
 
+#define WARP_MAX_DIM                3840
+
 enum dct_warp_algorithm_type{
     DCT_ABSOLUTE_32BPP = 1,
     DCT_DELTA_32BPP = 2,
@@ -3874,6 +3876,10 @@ static int g2d_read_dct_header(FILE *fp, unsigned int *file_size, struct g2d_war
 
     width = *((uint32_t*)(pbuf + WARP_WIDTH_OFFSET));
     height = *((uint32_t*)(pbuf + WARP_HEIGHT_OFFSET));
+    if (!width || !height || width > WARP_MAX_DIM || height > WARP_MAX_DIM) {
+        ret = -1;
+        goto exit;
+    }
     data_size = width * height * bpp / 8;
     if ((data_size + header_size) != *file_size) {
             ret = -1;
@@ -3976,7 +3982,8 @@ int g2d_get_warp_coordinates_from_dct_file(void *handle, const char *file_name,
         goto exit;
 
     /* read dct binary header data */
-    if (g2d_read_dct_header(fp, &size, coord)) {
+    ret = g2d_read_dct_header(fp, &size, coord);
+    if (ret) {
         g2d_printf("Invalid DCT Tool binary!\n");
         fseek(fp, 0, SEEK_SET);
         goto exit;
